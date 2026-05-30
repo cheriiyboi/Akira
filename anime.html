@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carregando... — Akira Nolan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #00c2ff;
+  --accent: #ff0055;
+  --bg: #050506;
+  --card: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.08);
+  --text-muted: rgba(255,255,255,0.55);
+  --green: #4ade80;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+body {
+  background: var(--bg);
+  color: #fff;
+  font-family: 'Nunito Sans', sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ── AMBIENT BG ── */
+#ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(60px) brightness(0.12) saturate(1.5);
+  transition: background-image 0.8s ease;
+  pointer-events: none;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(5,5,6,0.75);
+  backdrop-filter: blur(30px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff 0%, var(--primary) 50%, #fff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 6s linear infinite;
+  text-decoration: none;
+}
+@keyframes shine { to { background-position: 200% center; } }
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.back-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.spacer { flex: 1; }
+
+/* ── PROGRESS BAR ── */
+#progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--primary);
+  width: 0%;
+  z-index: 9999;
+  transition: width 0.3s ease, opacity 0.5s ease;
+  box-shadow: 0 0 8px var(--primary);
+}
+
+/* ── CONTENT ── */
+.page {
+  padding-top: 72px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 60px;
+}
+
+/* ── HERO SECTION ── */
+.hero {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 40px;
+  align-items: flex-start;
+}
+
+.cover-wrap {
+  flex-shrink: 0;
+  width: 180px;
+}
+@media (max-width: 600px) { .cover-wrap { width: 130px; } }
+
+.cover {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  display: block;
+  background: rgba(255,255,255,0.05);
+}
+
+.cover-skeleton {
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.hero-info { flex: 1; min-width: 0; }
+
+.anime-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.anime-title-native {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.meta-chip {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.8);
+}
+.meta-chip.score { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); }
+.meta-chip.airing { color: var(--green); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.08); }
+.meta-chip.year { color: var(--primary); border-color: rgba(0,194,255,0.3); background: rgba(0,194,255,0.08); }
+
+.synopsis {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 20px;
+  max-width: 680px;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 24px;
+}
+.genre-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.75);
+  transition: all 0.2s;
+  cursor: default;
+}
+.genre-tag:hover { background: rgba(0,194,255,0.15); border-color: rgba(0,194,255,0.3); color: var(--primary); }
+
+/* ── STATS GRID ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stat-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── PLAYER SECTION ── */
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.player-wrap {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.player-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+.player-placeholder {
+  text-align: center;
+  color: var(--text-muted);
+}
+.player-placeholder svg { margin-bottom: 12px; opacity: 0.4; }
+.player-placeholder p { font-size: 13px; }
+
+/* ── TRAILER ── */
+.trailer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.8);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+  margin-bottom: 32px;
+}
+.trailer-btn:hover { background: rgba(255,0,0,0.15); border-color: rgba(255,0,0,0.3); color: #fff; }
+.yt-icon { color: #f00; }
+
+/* ── NOT FOUND ── */
+.not-found {
+  text-align: center;
+  padding: 80px 20px;
+}
+.not-found h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; margin-bottom: 12px; }
+.not-found p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+.not-found a { color: var(--primary); text-decoration: none; }
+
+/* ── LOADING STATE ── */
+.skeleton-line {
+  height: 14px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.06);
+  margin-bottom: 10px;
+  animation: shimmer 1.4s infinite;
+  background-size: 200% 100%;
+  background-image: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="ambient"></div>
+
+<nav>
+  <a href="/" class="logo">Akira Nolan</a>
+  <a href="index.html" class="back-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Catálogo
+  </a>
+  <div class="spacer"></div>
+</nav>
+
+<div class="page" id="page">
+  <!-- JS renders here -->
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// CATÁLOGO CENTRAL (mesmo array do index.html)
+// Na prática você pode separar isso num animes.js compartilhado
+// ─────────────────────────────────────────
+const ANIMES = [
+  { slug: "Kill-Blue",               title: "Kill Blue",                            isNew: true  },
+  { slug: "Re-Zero",                 title: "Re:Zero",                              isNew: true  },
+  { slug: "Nakamura-Kun",            title: "Ganbare! Nakamura-kun!!",              isNew: true  },
+  { slug: "Yomi-no-Tsugai",          title: "Yomi no Tsugai",                       isNew: true  },
+  { slug: "Rooster-Fighter",         title: "Rooster Fighter",                      isNew: true  },
+  { slug: "Witch-Hat-Atelier",       title: "Witch Hat Atelier",                    isNew: true  },
+  { slug: "Agents-of-the-Four-Seasons", title: "Agents of the Four Seasons",        isNew: true  },
+  { slug: "Nippon-Sangoku",          title: "Nippon Sangoku",                       isNew: true  },
+  { slug: "Marriagetoxin",           title: "Marriagetoxin",                        isNew: true  },
+  { slug: "Yozakura-san-Chi-no-Daisakuse", title: "A Missão da Família Yozakura",  isNew: true  },
+  { slug: "Wistoria",                title: "Wistoria: Wand and Sword",             isNew: true  },
+  { slug: "Dr-Stone",                title: "Dr. STONE",                            isNew: true,  jikanQuery: "Dr. Stone" },
+  { slug: "Tensei-Shitara",          title: "Tensei Shitara Slime Datta Ken",       isNew: true  },
+  { slug: "Dorohedoro",              title: "Dorohedoro",                           isNew: true  },
+  { slug: "One-Piece",               title: "One Piece",                            isNew: true  },
+  { slug: "Classroom-Of-The-Elite",  title: "Classroom of the Elite",               isNew: true  },
+  { slug: "Naruto",                  title: "Naruto Clássico",                      isNew: false, jikanQuery: "Naruto" },
+  { slug: "No-Game-No-Life",         title: "No Game No Life",                      isNew: false },
+  { slug: "Devil-May-Cry",           title: "Devil May Cry (2025)",                 isNew: false },
+  { slug: "Banana-Fish",             title: "Banana Fish",                          isNew: false },
+  { slug: "Toradora",                title: "Toradora!",                            isNew: false },
+  { slug: "Radiant",                 title: "Radiant",                              isNew: false },
+  { slug: "Sword-Art-Online",        title: "Sword Art Online",                     isNew: false },
+  { slug: "Owari-no-Seraph",         title: "Owari no Seraph",                      isNew: false },
+  { slug: "Akame-ga-Kill",           title: "Akame ga Kill!",                       isNew: false },
+  { slug: "Mahou-Shoujo-Madoka-Magica", title: "Madoka★Magica",                    isNew: false, jikanQuery: "Puella Magi Madoka Magica" },
+  { slug: "Bleach",                  title: "Bleach",                               isNew: false },
+  { slug: "Fullmetal-Alchemist",     title: "Fullmetal Alchemist",                  isNew: false },
+  { slug: "Your-Lie-in-April",       title: "Your Lie in April",                    isNew: false, jikanQuery: "Shigatsu wa Kimi no Uso" },
+  { slug: "Monster",                 title: "Monster",                              isNew: false },
+  { slug: "Summer-Time-Rendering",   title: "Summer Time Rendering",                isNew: false },
+  { slug: "Neon-Genesis-Evangelion", title: "Neon Genesis Evangelion",              isNew: false },
+  { slug: "Serial-Experiments-Lain", title: "Serial Experiments Lain",              isNew: false },
+  { slug: "Darling-in-the-Franxx",   title: "Darling in the Franxx",               isNew: false },
+  { slug: "Brave-10",                title: "Brave 10",                             isNew: false },
+  { slug: "Nanbaka",                 title: "Nanbaka",                              isNew: false },
+  { slug: "Medalist",                title: "Medalist",                             isNew: false },
+  { slug: "Stranger-Things-Historias-85", title: "Stranger Things: Histórias de 85", isNew: false },
+  { slug: "Nier-Automata",           title: "NieR:Automata Ver1.1a",                isNew: false },
+  { slug: "Dandadan",                title: "Dandadan",                             isNew: false },
+  { slug: "Black-Clover",            title: "Black Clover",                         isNew: false },
+  { slug: "Soul-Eater",              title: "Soul Eater",                           isNew: false },
+  { slug: "Kashiwada",               title: "Kashiwada e Oota-kun",                 isNew: false },
+  { slug: "Record-of-Ragnarok",      title: "Record of Ragnarok",                   isNew: false },
+  { slug: "Eminence-in-Shadow",      title: "The Eminence in Shadow",               isNew: false },
+  { slug: "Shiguang-Dailiren",       title: "Link Click",                           isNew: false, jikanQuery: "Shiguang Dailiren" },
+  { slug: "In-The-Clear-Moonlit-Dusk", title: "In The Clear Moonlit Dusk",         isNew: false },
+  { slug: "Tokyo-Revengers",         title: "Tokyo Revengers",                      isNew: false },
+  { slug: "Fate-Strange-Fake",       title: "Fate/strange Fake",                    isNew: false },
+  { slug: "Tiger-And-Bunny",         title: "Tiger & Bunny",                        isNew: false },
+  { slug: "Undead-Unluck",           title: "Undead Unluck",                        isNew: false },
+  { slug: "Boku-no-Hero",            title: "My Hero Academia",                     isNew: false },
+  { slug: "Dragon-Ball",             title: "Dragon Ball (Completo)",               isNew: false, jikanQuery: "Dragon Ball" },
+  { slug: "Yu-Yu-Hakusho",           title: "Yu Yu Hakusho",                        isNew: false },
+  { slug: "Cyberpunk",               title: "Cyberpunk: Mercenários",               isNew: false, jikanQuery: "Cyberpunk Edgerunners" },
+  { slug: "Blue-Lock",               title: "Blue Lock",                            isNew: false },
+  { slug: "Solo-Leveling",           title: "Solo Leveling",                        isNew: false },
+  { slug: "Kimetsu-no-Yaiba",        title: "Demon Slayer",                         isNew: false, jikanQuery: "Kimetsu no Yaiba" },
+  { slug: "Yuri-on-Ice",             title: "Yuri!!! On Ice",                       isNew: false },
+  { slug: "Cardcaptor-Sakura",       title: "Cardcaptor Sakura",                    isNew: false },
+  { slug: "To-Be-Hero-X",            title: "To Be Hero X",                         isNew: false },
+  { slug: "Karneval",                title: "Karneval",                             isNew: false },
+  { slug: "Mushoku-Tensei",          title: "Mushoku Tensei",                       isNew: false },
+  { slug: "Jigokuraku",              title: "Hell's Paradise",                      isNew: false, jikanQuery: "Jigokuraku" },
+  { slug: "Ranma1989",               title: "Ranma½ (1989)",                        isNew: false, jikanQuery: "Ranma 1/2 1989" },
+  { slug: "Suzumiya-Haruhi-no-Yuutsu", title: "Haruhi Suzumiya",                   isNew: false, jikanQuery: "Suzumiya Haruhi no Yuutsu" },
+  { slug: "FLCL",                    title: "FLCL",                                 isNew: false },
+  { slug: "SasakiToMiyano",          title: "Sasaki to Miyano",                     isNew: false },
+  { slug: "HunterxHunter1999",       title: "Hunter x Hunter (1999)",               isNew: false, jikanQuery: "Hunter x Hunter 1999" },
+  { slug: "Dark-Moon",               title: "Dark Moon: The Blood Altar",           isNew: false },
+  { slug: "Fire-Force",              title: "Fire Force",                           isNew: false, jikanQuery: "Enen no Shouboutai" },
+  { slug: "Frieren",                 title: "Sousou no Frieren",                    isNew: false },
+  { slug: "Anohana",                 title: "Anohana",                              isNew: false, jikanQuery: "AnoHana" },
+  { slug: "Isekai-no-Sata",          title: "Isekai no Sata wa Shachiku Shidai",   isNew: false },
+  { slug: "Tamon-B-Side",            title: "Tamon's B-Side",                       isNew: false },
+  { slug: "Gachiakuta",              title: "Gachiakuta",                           isNew: false },
+  { slug: "Hana-Kimi",               title: "Hana-Kimi",                            isNew: false },
+  { slug: "Jujutsu-Kaisen",          title: "Jujutsu Kaisen",                       isNew: false },
+  { slug: "Tatsuki-Fujimoto-17-26",  title: "Tatsuki Fujimoto 17-26",              isNew: false },
+  { slug: "Hikaru",                  title: "O Verão em que Hikaru Morreu",         isNew: false, jikanQuery: "Hikaru ga Shinda Natsu" },
+  { slug: "Oshi-no-Ko",              title: "Oshi no Ko",                           isNew: false },
+  { slug: "Pelo-Prisma-do-Amor",     title: "Pelo Prisma do Amor",                  isNew: false },
+  { slug: "Sentenced-to-be-a-Hero",  title: "Sentenced to Be a Hero",              isNew: false },
+  { slug: "To-Your-Eternity",        title: "To Your Eternity",                     isNew: false, jikanQuery: "Fumetsu no Anata e" },
+  { slug: "Nazo-no-Kanojo-X",        title: "Nazo no Kanojo X",                     isNew: false },
+  { slug: "Vigilantes",              title: "MHA: Vigilantes",                      isNew: false, jikanQuery: "Vigilante: Boku no Hero Academia Illegals" },
+  { slug: "Kaiju-No-8",              title: "Kaiju No.8",                           isNew: false },
+  { slug: "Wandance",                title: "Wandance",                             isNew: false },
+  { slug: "Polar-Opposites",         title: "You and I Are Polar Opposites",        isNew: false, jikanQuery: "Kimi to Boku wa Kyouten ga Aru" },
+  { slug: "Hunter-x-Hunter-2011",    title: "Hunter x Hunter (2011)",               isNew: false, jikanQuery: "Hunter x Hunter 2011" },
+  { slug: "Nanatsu-no-Taizai",       title: "Os Sete Pecados Capitais",             isNew: false, jikanQuery: "Nanatsu no Taizai" },
+  { slug: "Gurren-Lagann",           title: "Gurren Lagann",                        isNew: false, jikanQuery: "Tengen Toppa Gurren Lagann" },
+];
+
+// ─── UTILS ───
+function setProgress(pct) {
+  const bar = document.getElementById('progress');
+  bar.style.width = pct + '%';
+  if (pct >= 100) {
+    bar.style.opacity = '0';
+    setTimeout(() => { bar.style.width = '0'; bar.style.opacity = '1'; }, 500);
+  }
+}
+
+function setAmbient(imgUrl) {
+  if (!imgUrl) return;
+  document.getElementById('ambient').style.backgroundImage = `url(${imgUrl})`;
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── FETCH FROM JIKAN ───
+async function fetchJikan(query) {
+  const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=1`);
+  if (!res.ok) throw new Error('Jikan failed');
+  const data = await res.json();
+  const item = data?.data?.[0];
+  if (!item) throw new Error('Not found');
+  return item;
+}
+
+// ─── FETCH FROM ANILIST ───
+async function fetchAniList(query) {
+  const gql = `
+    query($q: String) {
+      Media(search: $q, type: ANIME) {
+        title { romaji english native }
+        description(asHtml: false)
+        coverImage { extraLarge large }
+        bannerImage
+        episodes
+        status
+        averageScore
+        genres
+        startDate { year }
+        studios(isMain: true) { nodes { name } }
+        trailer { id site }
+        format
+      }
+    }
+  `;
+  const res = await fetch('https://graphql.anilist.co', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: gql, variables: { q: query } })
+  });
+  if (!res.ok) throw new Error('AniList failed');
+  const data = await res.json();
+  return data?.data?.Media;
+}
+
+// ─── NORMALIZE ───
+function normalizeJikan(item) {
+  return {
+    title: item.title || '',
+    titleNative: item.title_japanese || '',
+    synopsis: item.synopsis || '',
+    cover: item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || null,
+    score: item.score ? item.score.toFixed(1) : null,
+    episodes: item.episodes || null,
+    status: item.status || null,
+    year: item.year || item.aired?.prop?.from?.year || null,
+    genres: (item.genres || []).map(g => g.name),
+    studio: item.studios?.[0]?.name || null,
+    format: item.type || null,
+    trailerYt: item.trailer?.youtube_id || null,
+    source: 'jikan'
+  };
+}
+
+function normalizeAniList(item) {
+  const statusMap = { FINISHED: 'Finalizado', RELEASING: 'Em exibição', NOT_YET_RELEASED: 'Não lançado', CANCELLED: 'Cancelado' };
+  return {
+    title: item.title?.english || item.title?.romaji || '',
+    titleNative: item.title?.native || '',
+    synopsis: item.description?.replace(/<[^>]+>/g, '') || '',
+    cover: item.coverImage?.extraLarge || item.coverImage?.large || null,
+    score: item.averageScore ? (item.averageScore / 10).toFixed(1) : null,
+    episodes: item.episodes || null,
+    status: statusMap[item.status] || item.status || null,
+    year: item.startDate?.year || null,
+    genres: item.genres || [],
+    studio: item.studios?.nodes?.[0]?.name || null,
+    format: item.format || null,
+    trailerYt: (item.trailer?.site === 'youtube') ? item.trailer.id : null,
+    source: 'anilist'
+  };
+}
+
+// ─── RENDER PAGE ───
+function renderPage(animeLocal, info) {
+  const page = document.getElementById('page');
+
+  const cover = info?.cover || null;
+  if (cover) setAmbient(cover);
+
+  const score = info?.score;
+  const statusClass = (info?.status || '').toLowerCase().includes('exibição') || (info?.status || '').toLowerCase().includes('airing') ? 'airing' : '';
+
+  const stats = [
+    info?.format  && { label: 'Formato',   value: info.format },
+    info?.episodes && { label: 'Episódios', value: info.episodes },
+    info?.studio   && { label: 'Estúdio',   value: info.studio },
+    info?.year     && { label: 'Ano',        value: info.year },
+    info?.status   && { label: 'Status',     value: info.status },
+  ].filter(Boolean);
+
+  const trailerHtml = info?.trailerYt
+    ? `<a class="trailer-btn" href="https://www.youtube.com/watch?v=${info.trailerYt}" target="_blank" rel="noopener">
+        <svg class="yt-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        Assistir trailer
+      </a>`
+    : '';
+
+  page.innerHTML = `
+    <div class="hero">
+      <div class="cover-wrap">
+        ${cover
+          ? `<img class="cover" src="${escHtml(cover)}" alt="${escHtml(info?.title || animeLocal.title)}">`
+          : `<div class="cover-skeleton"></div>`}
+      </div>
+      <div class="hero-info">
+        <h1 class="anime-title">${escHtml(info?.title || animeLocal.title)}</h1>
+        ${info?.titleNative ? `<p class="anime-title-native">${escHtml(info.titleNative)}</p>` : ''}
+        <div class="meta-row">
+          ${score ? `<span class="meta-chip score">★ ${score}</span>` : ''}
+          ${info?.year  ? `<span class="meta-chip year">${info.year}</span>` : ''}
+          ${info?.status ? `<span class="meta-chip ${statusClass}">${escHtml(info.status)}</span>` : ''}
+          ${animeLocal.isNew ? `<span class="meta-chip" style="color:var(--primary);border-color:rgba(0,194,255,.3);background:rgba(0,194,255,.08)">Novo</span>` : ''}
+        </div>
+        ${info?.synopsis ? `<p class="synopsis">${escHtml(info.synopsis.slice(0, 420))}${info.synopsis.length > 420 ? '...' : ''}</p>` : ''}
+        ${info?.genres?.length ? `
+          <div class="genres">
+            ${info.genres.map(g => `<span class="genre-tag">${escHtml(g)}</span>`).join('')}
+          </div>` : ''}
+        ${trailerHtml}
+      </div>
+    </div>
+
+    ${stats.length ? `
+      <p class="section-title">Detalhes</p>
+      <div class="stats">
+        ${stats.map(s => `
+          <div class="stat-card">
+            <div class="stat-label">${escHtml(s.label)}</div>
+            <div class="stat-value">${escHtml(String(s.value))}</div>
+          </div>`).join('')}
+      </div>` : ''}
+
+    <p class="section-title">Player</p>
+    <div class="player-wrap">
+      <div class="player-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+        </svg>
+        <p>Configure o player aqui</p>
+      </div>
+    </div>
+  `;
+
+  document.title = `${info?.title || animeLocal.title} — Akira Nolan`;
+}
+
+function renderNotFound(slug) {
+  document.getElementById('page').innerHTML = `
+    <div class="not-found">
+      <h2>Anime não encontrado</h2>
+      <p>O slug "<strong>${escHtml(slug)}</strong>" não existe no catálogo.</p>
+      <a href="index.html">← Voltar ao catálogo</a>
+    </div>
+  `;
+}
+
+function renderSkeleton(animeLocal) {
+  const page = document.getElementById('page');
+  page.innerHTML = `
+    <div class="hero">
+      <div class="cover-wrap"><div class="cover-skeleton"></div></div>
+      <div class="hero-info">
+        <div class="skeleton-line" style="width:60%;height:28px;margin-bottom:14px"></div>
+        <div class="skeleton-line" style="width:40%;height:12px;margin-bottom:20px"></div>
+        <div class="skeleton-line" style="width:90%"></div>
+        <div class="skeleton-line" style="width:85%"></div>
+        <div class="skeleton-line" style="width:70%"></div>
+      </div>
+    </div>
+  `;
+  document.title = `${animeLocal.title} — Akira Nolan`;
+}
+
+// ─── MAIN ───
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('s');
+
+  if (!slug) { renderNotFound(''); return; }
+
+  const animeLocal = ANIMES.find(a => a.slug === slug);
+  if (!animeLocal) { renderNotFound(slug); return; }
+
+  renderSkeleton(animeLocal);
+  setProgress(20);
+
+  const query = animeLocal.jikanQuery || animeLocal.title;
+  let info = null;
+
+  // Try Jikan
+  try {
+    setProgress(40);
+    const raw = await fetchJikan(query);
+    info = normalizeJikan(raw);
+  } catch(e) {
+    // Fallback to AniList
+    try {
+      setProgress(60);
+      const raw = await fetchAniList(query);
+      if (raw) info = normalizeAniList(raw);
+    } catch(e2) {}
+  }
+
+  setProgress(100);
+  renderPage(animeLocal, info);
+}
+
+main();
+</script>
+</body>
+</html>

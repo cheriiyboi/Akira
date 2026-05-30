@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animes Akira Nolan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #00c2ff;
+  --accent: #ff0055;
+  --bg: #050506;
+  --card: rgba(255,255,255,0.05);
+  --card-hover: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.08);
+  --text-muted: rgba(255,255,255,0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+body {
+  background: var(--bg);
+  color: #fff;
+  font-family: 'Nunito Sans', sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(5,5,6,0.75);
+  backdrop-filter: blur(30px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  z-index: 100;
+  transition: transform 0.35s ease;
+}
+nav.hidden { transform: translateY(-100%); }
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff 0%, var(--primary) 50%, #fff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 6s linear infinite;
+  white-space: nowrap;
+  text-decoration: none;
+}
+@keyframes shine { to { background-position: 200% center; } }
+
+.spacer { flex: 1; }
+
+.search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+#search {
+  width: 100%;
+  height: 34px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: #fff;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  padding: 0 16px 0 36px;
+  outline: none;
+  transition: all 0.2s;
+}
+#search::placeholder { color: var(--text-muted); }
+#search:focus {
+  background: rgba(255,255,255,0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0,194,255,0.12);
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 90px 20px 0;
+  text-align: center;
+}
+.hero-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #fff 0%, var(--primary) 50%, #fff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 6s linear infinite;
+}
+.hero-sub {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ── FILTERS ── */
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 24px 20px 0;
+}
+.filter-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 5px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.filter-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+}
+
+/* ── GRID ── */
+#count {
+  text-align: center;
+  margin: 16px 0 0;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 14px;
+  padding: 20px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 14px; }
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  align-self: start;
+}
+.card:hover {
+  transform: translateY(-5px) scale(1.02);
+  border-color: rgba(0,194,255,0.4);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,194,255,0.15);
+}
+.card:active { transform: scale(0.97); }
+
+.card-img {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  display: block;
+  background: rgba(255,255,255,0.04);
+  transition: transform 0.6s ease;
+}
+.card:hover .card-img { transform: scale(1.08); }
+
+/* skeleton shimmer while loading */
+.card-img[data-src] {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.card-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #000;
+  line-height: 1.6;
+}
+.card-title {
+  padding: 10px 10px 12px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── EMPTY STATE ── */
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty span { font-size: 2rem; display: block; margin-bottom: 12px; }
+.empty p { font-size: 13px; letter-spacing: 1px; }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="/" class="logo">Akira Nolan</a>
+  <div class="spacer"></div>
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input id="search" type="search" placeholder="Buscar anime...">
+  </div>
+</nav>
+
+<div class="hero">
+  <h1 class="hero-title">Animes Akira Nolan</h1>
+  <p class="hero-sub">Sem anúncios &nbsp;·&nbsp; Full HD &nbsp;·&nbsp; Dublado &amp; Legendado</p>
+</div>
+
+<div class="filters" id="filters">
+  <button class="filter-btn active" data-filter="all">Todos</button>
+  <button class="filter-btn" data-filter="new">Novidades</button>
+  <button class="filter-btn" data-filter="old">Catálogo</button>
+</div>
+
+<p id="count"></p>
+
+<div class="grid" id="grid"></div>
+
+<footer>© Animes Akira Nolan — todos os direitos reservados</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// CATÁLOGO CENTRAL — edite aqui para adicionar/remover animes
+// slug: usado na URL (/anime.html?s=slug)
+// title: nome exibido no card
+// isNew: true = badge "Novo"
+// jikanQuery: termo de busca na Jikan API (deixe null para usar o título)
+// ─────────────────────────────────────────────
+const ANIMES = [
+  { slug: "Kill-Blue",               title: "Kill Blue",                            isNew: true  },
+  { slug: "Re-Zero",                 title: "Re:Zero",                              isNew: true  },
+  { slug: "Nakamura-Kun",            title: "Ganbare! Nakamura-kun!!",              isNew: true  },
+  { slug: "Yomi-no-Tsugai",          title: "Yomi no Tsugai",                       isNew: true  },
+  { slug: "Rooster-Fighter",         title: "Rooster Fighter",                      isNew: true  },
+  { slug: "Witch-Hat-Atelier",       title: "Witch Hat Atelier",                    isNew: true  },
+  { slug: "Agents-of-the-Four-Seasons", title: "Agents of the Four Seasons",        isNew: true  },
+  { slug: "Nippon-Sangoku",          title: "Nippon Sangoku",                       isNew: true  },
+  { slug: "Marriagetoxin",           title: "Marriagetoxin",                        isNew: true  },
+  { slug: "Yozakura-san-Chi-no-Daisakuse", title: "A Missão da Família Yozakura",  isNew: true  },
+  { slug: "Wistoria",                title: "Wistoria: Wand and Sword",             isNew: true  },
+  { slug: "Dr-Stone",                title: "Dr. STONE",                            isNew: true, jikanQuery: "Dr. Stone" },
+  { slug: "Tensei-Shitara",          title: "Tensei Shitara Slime Datta Ken",       isNew: true  },
+  { slug: "Dorohedoro",              title: "Dorohedoro",                           isNew: true  },
+  { slug: "One-Piece",               title: "One Piece",                            isNew: true  },
+  { slug: "Classroom-Of-The-Elite",  title: "Classroom of the Elite",               isNew: true  },
+  { slug: "Naruto",                  title: "Naruto Clássico",                      isNew: false, jikanQuery: "Naruto" },
+  { slug: "No-Game-No-Life",         title: "No Game No Life",                      isNew: false },
+  { slug: "Devil-May-Cry",           title: "Devil May Cry (2025)",                 isNew: false },
+  { slug: "Banana-Fish",             title: "Banana Fish",                          isNew: false },
+  { slug: "Toradora",                title: "Toradora!",                            isNew: false },
+  { slug: "Radiant",                 title: "Radiant",                              isNew: false },
+  { slug: "Sword-Art-Online",        title: "Sword Art Online",                     isNew: false },
+  { slug: "Owari-no-Seraph",         title: "Owari no Seraph",                      isNew: false },
+  { slug: "Akame-ga-Kill",           title: "Akame ga Kill!",                       isNew: false },
+  { slug: "Mahou-Shoujo-Madoka-Magica", title: "Madoka★Magica",                    isNew: false, jikanQuery: "Puella Magi Madoka Magica" },
+  { slug: "Bleach",                  title: "Bleach",                               isNew: false },
+  { slug: "Fullmetal-Alchemist",     title: "Fullmetal Alchemist",                  isNew: false },
+  { slug: "Your-Lie-in-April",       title: "Your Lie in April",                    isNew: false, jikanQuery: "Shigatsu wa Kimi no Uso" },
+  { slug: "Monster",                 title: "Monster",                              isNew: false },
+  { slug: "Summer-Time-Rendering",   title: "Summer Time Rendering",                isNew: false },
+  { slug: "Neon-Genesis-Evangelion", title: "Neon Genesis Evangelion",              isNew: false },
+  { slug: "Serial-Experiments-Lain", title: "Serial Experiments Lain",              isNew: false },
+  { slug: "Darling-in-the-Franxx",   title: "Darling in the Franxx",               isNew: false },
+  { slug: "Brave-10",                title: "Brave 10",                             isNew: false },
+  { slug: "Nanbaka",                 title: "Nanbaka",                              isNew: false },
+  { slug: "Medalist",                title: "Medalist",                             isNew: false },
+  { slug: "Stranger-Things-Historias-85", title: "Stranger Things: Histórias de 85", isNew: false },
+  { slug: "Nier-Automata",           title: "NieR:Automata Ver1.1a",                isNew: false },
+  { slug: "Dandadan",                title: "Dandadan",                             isNew: false },
+  { slug: "Black-Clover",            title: "Black Clover",                         isNew: false },
+  { slug: "Soul-Eater",              title: "Soul Eater",                           isNew: false },
+  { slug: "Kashiwada",               title: "Kashiwada e Oota-kun",                 isNew: false },
+  { slug: "Record-of-Ragnarok",      title: "Record of Ragnarok",                   isNew: false },
+  { slug: "Eminence-in-Shadow",      title: "The Eminence in Shadow",               isNew: false },
+  { slug: "Shiguang-Dailiren",       title: "Link Click",                           isNew: false, jikanQuery: "Shiguang Dailiren" },
+  { slug: "In-The-Clear-Moonlit-Dusk", title: "In The Clear Moonlit Dusk",         isNew: false },
+  { slug: "Tokyo-Revengers",         title: "Tokyo Revengers",                      isNew: false },
+  { slug: "Fate-Strange-Fake",       title: "Fate/strange Fake",                    isNew: false },
+  { slug: "Tiger-And-Bunny",         title: "Tiger & Bunny",                        isNew: false },
+  { slug: "Undead-Unluck",           title: "Undead Unluck",                        isNew: false },
+  { slug: "Boku-no-Hero",            title: "My Hero Academia",                     isNew: false },
+  { slug: "Dragon-Ball",             title: "Dragon Ball (Completo)",               isNew: false, jikanQuery: "Dragon Ball" },
+  { slug: "Yu-Yu-Hakusho",           title: "Yu Yu Hakusho",                        isNew: false },
+  { slug: "Cyberpunk",               title: "Cyberpunk: Mercenários",               isNew: false, jikanQuery: "Cyberpunk Edgerunners" },
+  { slug: "Blue-Lock",               title: "Blue Lock",                            isNew: false },
+  { slug: "Solo-Leveling",           title: "Solo Leveling",                        isNew: false },
+  { slug: "Kimetsu-no-Yaiba",        title: "Demon Slayer",                         isNew: false, jikanQuery: "Kimetsu no Yaiba" },
+  { slug: "Yuri-on-Ice",             title: "Yuri!!! On Ice",                       isNew: false },
+  { slug: "Cardcaptor-Sakura",       title: "Cardcaptor Sakura",                    isNew: false },
+  { slug: "To-Be-Hero-X",            title: "To Be Hero X",                         isNew: false },
+  { slug: "Karneval",                title: "Karneval",                             isNew: false },
+  { slug: "Mushoku-Tensei",          title: "Mushoku Tensei",                       isNew: false },
+  { slug: "Jigokuraku",              title: "Hell's Paradise",                      isNew: false, jikanQuery: "Jigokuraku" },
+  { slug: "Ranma1989",               title: "Ranma½ (1989)",                        isNew: false, jikanQuery: "Ranma 1/2 1989" },
+  { slug: "Suzumiya-Haruhi-no-Yuutsu", title: "Haruhi Suzumiya",                   isNew: false, jikanQuery: "Suzumiya Haruhi no Yuutsu" },
+  { slug: "FLCL",                    title: "FLCL",                                 isNew: false },
+  { slug: "SasakiToMiyano",          title: "Sasaki to Miyano",                     isNew: false },
+  { slug: "HunterxHunter1999",       title: "Hunter x Hunter (1999)",               isNew: false, jikanQuery: "Hunter x Hunter 1999" },
+  { slug: "Dark-Moon",               title: "Dark Moon: The Blood Altar",           isNew: false },
+  { slug: "Fire-Force",              title: "Fire Force",                           isNew: false, jikanQuery: "Enen no Shouboutai" },
+  { slug: "Frieren",                 title: "Sousou no Frieren",                    isNew: false },
+  { slug: "Anohana",                 title: "Anohana",                              isNew: false, jikanQuery: "AnoHana" },
+  { slug: "Isekai-no-Sata",          title: "Isekai no Sata wa Shachiku Shidai",   isNew: false },
+  { slug: "Tamon-B-Side",            title: "Tamon's B-Side",                       isNew: false },
+  { slug: "Gachiakuta",              title: "Gachiakuta",                           isNew: false },
+  { slug: "Hana-Kimi",               title: "Hana-Kimi",                            isNew: false },
+  { slug: "Jujutsu-Kaisen",          title: "Jujutsu Kaisen",                       isNew: false },
+  { slug: "Tatsuki-Fujimoto-17-26",  title: "Tatsuki Fujimoto 17-26",              isNew: false },
+  { slug: "Hikaru",                  title: "O Verão em que Hikaru Morreu",         isNew: false, jikanQuery: "Hikaru ga Shinda Natsu" },
+  { slug: "Oshi-no-Ko",              title: "Oshi no Ko",                           isNew: false },
+  { slug: "Pelo-Prisma-do-Amor",     title: "Pelo Prisma do Amor",                  isNew: false },
+  { slug: "Sentenced-to-be-a-Hero",  title: "Sentenced to Be a Hero",              isNew: false },
+  { slug: "To-Your-Eternity",        title: "To Your Eternity",                     isNew: false, jikanQuery: "Fumetsu no Anata e" },
+  { slug: "Nazo-no-Kanojo-X",        title: "Nazo no Kanojo X",                     isNew: false },
+  { slug: "Vigilantes",              title: "MHA: Vigilantes",                      isNew: false, jikanQuery: "Vigilante: Boku no Hero Academia Illegals" },
+  { slug: "Kaiju-No-8",              title: "Kaiju No.8",                           isNew: false },
+  { slug: "Wandance",                title: "Wandance",                             isNew: false },
+  { slug: "Polar-Opposites",         title: "You and I Are Polar Opposites",        isNew: false, jikanQuery: "Kimi to Boku wa Kyouten ga Aru" },
+  { slug: "Hunter-x-Hunter-2011",    title: "Hunter x Hunter (2011)",               isNew: false, jikanQuery: "Hunter x Hunter 2011" },
+  { slug: "Nanatsu-no-Taizai",       title: "Os Sete Pecados Capitais",             isNew: false, jikanQuery: "Nanatsu no Taizai" },
+  { slug: "Gurren-Lagann",           title: "Gurren Lagann",                        isNew: false, jikanQuery: "Tengen Toppa Gurren Lagann" },
+];
+
+// ─── IMAGE CACHE (localStorage) ───
+const IMG_CACHE_KEY = 'akira_img_cache_v2';
+let imgCache = {};
+try { imgCache = JSON.parse(localStorage.getItem(IMG_CACHE_KEY) || '{}'); } catch(e) {}
+
+function saveCache() {
+  try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch(e) {}
+}
+
+async function fetchCover(anime) {
+  const cacheKey = anime.slug;
+  if (imgCache[cacheKey]) return imgCache[cacheKey];
+
+  const query = anime.jikanQuery || anime.title;
+
+  // Try Jikan first
+  try {
+    const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=1`);
+    if (res.ok) {
+      const data = await res.json();
+      const img = data?.data?.[0]?.images?.jpg?.large_image_url
+                || data?.data?.[0]?.images?.jpg?.image_url;
+      if (img) {
+        imgCache[cacheKey] = img;
+        saveCache();
+        return img;
+      }
+    }
+  } catch(e) {}
+
+  // Fallback: AniList
+  try {
+    const gql = `query($q:String){Media(search:$q,type:ANIME){coverImage{extraLarge large}}}`;
+    const res = await fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: gql, variables: { q: query } })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const img = data?.data?.Media?.coverImage?.extraLarge
+               || data?.data?.Media?.coverImage?.large;
+      if (img) {
+        imgCache[cacheKey] = img;
+        saveCache();
+        return img;
+      }
+    }
+  } catch(e) {}
+
+  return null;
+}
+
+// ─── RENDER ───
+let currentFilter = 'all';
+let currentSearch = '';
+let renderQueue = [];
+
+function getFiltered() {
+  return ANIMES.filter(a => {
+    const matchFilter =
+      currentFilter === 'all' ||
+      (currentFilter === 'new' && a.isNew) ||
+      (currentFilter === 'old' && !a.isNew);
+    const matchSearch = !currentSearch ||
+      a.title.toLowerCase().includes(currentSearch) ||
+      a.slug.toLowerCase().includes(currentSearch);
+    return matchFilter && matchSearch;
+  });
+}
+
+function buildCard(anime) {
+  const link = document.createElement('a');
+  link.className = 'card';
+  link.href = `anime.html?s=${anime.slug}`;
+
+  const img = document.createElement('img');
+  img.className = 'card-img';
+  img.alt = anime.title;
+  img.loading = 'lazy';
+  // placeholder data-src so shimmer shows until real image loads
+  img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="2" height="3"/>';
+  img.dataset.slug = anime.slug;
+
+  if (anime.isNew) {
+    const badge = document.createElement('span');
+    badge.className = 'card-badge';
+    badge.textContent = 'Novo';
+    link.appendChild(badge);
+  }
+
+  const title = document.createElement('div');
+  title.className = 'card-title';
+  title.textContent = anime.title;
+
+  link.appendChild(img);
+  link.appendChild(title);
+  return link;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  const count = document.getElementById('count');
+  const filtered = getFiltered();
+
+  grid.innerHTML = '';
+  renderQueue = [];
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty"><span>🔍</span><p>Nenhum anime encontrado</p></div>';
+    count.textContent = '';
+    return;
+  }
+
+  count.textContent = `${filtered.length} anime${filtered.length !== 1 ? 's' : ''}`;
+
+  const fragment = document.createDocumentFragment();
+  filtered.forEach(anime => {
+    const card = buildCard(anime);
+    fragment.appendChild(card);
+    renderQueue.push({ anime, img: card.querySelector('img') });
+  });
+  grid.appendChild(fragment);
+
+  loadImagesLazily();
+}
+
+// ─── LAZY IMAGE LOADING with IntersectionObserver ───
+let observer;
+function loadImagesLazily() {
+  if (observer) observer.disconnect();
+
+  observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target;
+        const slug = img.dataset.slug;
+        const anime = ANIMES.find(a => a.slug === slug);
+        if (!anime) return;
+        observer.unobserve(img);
+
+        // Check cache first (instant)
+        if (imgCache[slug]) {
+          img.src = imgCache[slug];
+          return;
+        }
+
+        // Fetch async
+        fetchCover(anime).then(url => {
+          if (url) img.src = url;
+        });
+      }
+    });
+  }, { rootMargin: '200px' });
+
+  document.querySelectorAll('.card-img[data-slug]').forEach(img => observer.observe(img));
+}
+
+// ─── NAV HIDE ON SCROLL ───
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  const curr = window.scrollY;
+  if (curr > lastScroll + 5 && curr > 80) nav.classList.add('hidden');
+  else if (curr < lastScroll - 5) nav.classList.remove('hidden');
+  lastScroll = curr;
+}, { passive: true });
+
+// ─── FILTERS ───
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  renderGrid();
+});
+
+// ─── SEARCH ───
+let searchDebounce;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => {
+    currentSearch = e.target.value.toLowerCase().trim();
+    renderGrid();
+  }, 200);
+});
+
+// ─── INIT ───
+renderGrid();
+</script>
+</body>
+</html>
